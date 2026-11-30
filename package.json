@@ -1,0 +1,24 @@
+{
+  "name": "ewidchat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chat with your PDFs. Answers cite source pages, or say they don't know.",
+  "author": "Shaban Baig",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ShabanBaig/ewidchat.git"
+  },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check.js",
+    "test": "node --test test/core.test.js test/server.test.js test/env.test.js",
+    "safe-to-push": "node scripts/safe-to-push.js",
+    "password": "node scripts/password.js",
+    "live-test": "node scripts/live-test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

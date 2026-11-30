@@ -1,0 +1,6 @@
+.env
+.env.*
+.git
+test
+.github
+node_modules
