@@ -4,7 +4,7 @@
 
 ### Ask questions about your PDFs. Get answers with source-page citations.
 
-**EwidChat is a document question-answering app that grounds its answers in your PDFs, checks quoted evidence, and says “I don't know” when it cannot support an answer.**
+**Self-hosted PDF chat app. Ask questions and get answers with source pages and highlighted quotes, or "I don't know" when no supported answer is found. Use your own AI key: Anthropic, OpenRouter, Gemini, OpenAI or compatible. Password protection included.**
 
 [![CI](https://github.com/ShabanBaig/ewidchat/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ShabanBaig/ewidchat/actions/workflows/test.yml)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
