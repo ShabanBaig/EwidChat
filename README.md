@@ -21,7 +21,6 @@
 
 ![EwidChat showing a question, an answer with source-page references, and a highlighted quote](docs/images/chat-light.png)
 
-*The screenshots use the included fictional sample handbook. The displayed answer is a demonstration, not a live AI response.*
 
 ## What it does
 
@@ -35,8 +34,7 @@ Upload PDF documents, ask questions in everyday language, and review answers alo
 - **Password and usage controls:** shared-password protection, per-minute limits, and a daily question limit.
 - **Responsive interface:** light mode, dark mode, and a phone layout.
 
-> **Important:** AI can still misread a real quote. Always open the cited page and verify important information yourself.
-
+> 
 ## Screenshots
 
 | Light mode | Dark mode |
