@@ -1,4 +1,4 @@
-<div align="center">
+ <div align="center">
 
 # EwidChat
 
@@ -6,12 +6,12 @@
 
 **EwidChat is a document question-answering app that grounds its answers in your PDFs, checks quoted evidence, and says “I don't know” when it cannot support an answer.**
 
-[![CI](https://github.com/ShabanBaig/ewidchat/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ShabanBaig/ewidchat/actions/workflows/test.yml)
+[![CI](https://github.com/ShabanBaig/EwidBox/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ShabanBaig/EwidBox/actions/workflows/test.yml)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![License: PolyForm Strict](https://img.shields.io/badge/License-PolyForm%20Strict%201.0.0-blue)](LICENSE)
 [![Source available](https://img.shields.io/badge/Source-Available-informational)](LICENSE)
 
-[Get started](#quick-start) · [See screenshots](#screenshots) · [Read the guides](#documentation) · [License](#license)
+[Get started](#quick-start) · [See screenshots](#screenshots) · [Read the guides](#documentation) · [License](#license-and-permitted-use)
 
 </div>
 
@@ -27,13 +27,13 @@
 
 Upload PDF documents, ask questions in everyday language, and review answers alongside the source pages and highlighted quotes used as evidence.
 
-- **Answers with citations:** statements include file and page references that open the source page.
-- **Evidence checks:** the server checks that each quoted passage exists in the cited source. A second AI check reviews whether the quote supports the statement.
-- **Honest unknowns:** unsupported statements are removed; when no supported answer remains, EwidChat says **“I don't know.”**
-- **Multiple AI providers:** use Anthropic, OpenRouter, Google Gemini, OpenAI, or another compatible service.
+- **Answers with citations:** Statements include file and page references that open the source page.
+- **Evidence checks:** The server checks that each quoted passage exists in the cited source. A second AI check reviews whether the quote supports the statement.
+- **Honest unknowns:** Unsupported statements are removed; when no supported answer remains, EwidChat says **“I don't know.”**
+- **Multiple AI providers:** Use Anthropic, OpenRouter, Google Gemini, OpenAI, or another compatible service.
 - **Simple local setup:** Node.js 22 or newer; no database, build step, or `npm install` required.
-- **Password and usage controls:** shared-password protection, per-minute limits, and a daily question limit.
-- **Responsive interface:** light mode, dark mode, and a phone layout.
+- **Password and usage controls:** Shared-password protection, per-minute limits, and a daily question limit.
+- **Responsive interface:** Light mode, dark mode, and a phone layout.
 
 > **Important:** AI can still misread a real quote. Always open the cited page and verify important information yourself.
 
@@ -57,13 +57,13 @@ Upload PDF documents, ask questions in everyday language, and review answers alo
 
 ### 1. Download the project
 
-- **ZIP:** select **Code → Download ZIP** on this GitHub page, then extract the archive.
+- **ZIP:** Select **Code → Download ZIP** on this GitHub page, then extract the archive.
 - **Git:**
 
-  ```bash
-  git clone https://github.com/ShabanBaig/ewidchat.git
-  cd ewidchat
-  ```
+```bash
+git clone https://github.com/ShabanBaig/EwidBox.git
+cd EwidBox
+```
 
 ### 2. Create your private settings file
 
@@ -91,7 +91,9 @@ npm run check
 npm start
 ```
 
-Copy the generated password and keep it somewhere safe. Open [http://localhost:3000](http://localhost:3000) in your browser and enter the password. Keep the terminal running while you use EwidChat; press `Ctrl + C` to stop it.
+Copy the generated password and keep it somewhere safe. Open [http://localhost:3000](http://localhost:3000) in your browser and enter the password.
+
+Keep the terminal running while you use EwidChat; press `Ctrl + C` to stop it.
 
 You do not need to run `npm install` for this project.
 
@@ -195,7 +197,7 @@ Public hosting requires HTTPS, a strong app password, and private environment-va
 ## Project structure
 
 ```text
-ewidchat/
+EwidBox/
 ├── .github/             # GitHub Actions workflow and issue templates
 ├── docs/                # Setup, usage, configuration, deployment, and help
 │   └── images/          # README and guide screenshots
@@ -215,8 +217,8 @@ ewidchat/
 EwidChat is **source-available, not open source**. The repository is licensed under the [PolyForm Strict License 1.0.0](LICENSE), copyright 2026 Shaban Baig.
 
 - Noncommercial use is permitted under the license terms.
-- Commercial use, including use by a business, requires a separate commercial license from the owner.
-- The license does not grant permission to modify or redistribute the project.
+- Commercial use requires separate permission or a commercial license from the owner.
+- Modification and redistribution are governed by the license terms; read the full license before doing either.
 - Included third-party components retain their own licenses; see [Third-party notices](THIRD-PARTY-NOTICES.md).
 
 GitHub's platform terms may allow users to view or fork a public repository on GitHub; that does not grant additional rights under the project's license. Read the full [LICENSE](LICENSE) before using EwidChat. For commercial licensing questions, contact the owner privately rather than posting confidential details in a public issue.
