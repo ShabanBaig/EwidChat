@@ -58,7 +58,7 @@ Upload PDF documents, ask questions in everyday language, and review answers alo
 ### 1. Download the project
 
 - **ZIP:** Select **Code → Download ZIP** on this GitHub page, then extract the archive.
-- **Git:**
+- **Git:** Clone the repository:
 
 ```bash
 git clone https://github.com/ShabanBaig/EwidBox.git
