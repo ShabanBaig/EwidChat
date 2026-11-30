@@ -1,0 +1,46 @@
+# User guide
+
+[Back to the main page](../README.md)
+
+![The EwidChat screen](images/chat-light.png)
+
+## Log in
+
+Enter the app password and select **Unlock**. **Show** lets you see what you typed. This is not your AI key. There is no username.
+
+## Add documents
+
+Drop PDF files on **Add your PDFs**, or click it to choose files.
+
+- Each file can be up to **40 MB** and **800 pages**.
+- One question can use up to **20 files**, **2,000 pages** and about **5 million characters** in total. Very large text can also reach the 8 MB request limit.
+- Password-protected PDFs must be unlocked first.
+- Scanned pages are pictures. Run OCR (text recognition) on them first.
+
+**View** opens a document. **×** removes it and starts a new chat.
+
+PDF files are cleared when you reload the page.
+
+## Ask a question
+
+Type your question and press **Enter**. Use **Shift + Enter** for a new line. **Stop** cancels a running question.
+
+You get better answers when you name the subject, the group and the time period. For example: "How many leave days do full-time staff get in 2026?"
+
+## Read the answer
+
+| You see | Meaning |
+|---|---|
+| Statements with **file · page** buttons | These statements passed the source checks. Click a button to see the quote on the page |
+| **I don't know the rest** or **This answer may be incomplete** | Only part of the question could be answered |
+| **I don't know** | No supported answer was found in what was read. The message says why |
+
+Under each answer, EwidChat says how much it read. For a large library it searches first and reads the closest passages, so "I don't know" means it wasn't found in those passages. Try the wording your document would use.
+
+**Always check important answers on the source page.** AI can misread a real quote.
+
+## Other buttons
+
+- **Copy:** copies the answer and its page references
+- **New chat:** clears the conversation and keeps your documents
+- **Lock:** returns to the password screen (shown when a password is set)

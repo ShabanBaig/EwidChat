@@ -1,0 +1,38 @@
+name: Bug report
+description: Something doesn't work
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "**Never post API keys, passwords, your .env file or private documents.** Security problem? Follow SECURITY.md instead."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected and the exact error message, with private details removed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System, browser and Node.js version
+      placeholder: "Windows 11, Chrome, Node v22"
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: AI provider and model (not your key)
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Safety
+      options:
+        - label: I removed all keys, passwords and private information
+          required: true

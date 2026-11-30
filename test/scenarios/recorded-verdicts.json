@@ -1,0 +1,113 @@
+[
+ {
+  "task": 1,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 3,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 4,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    },
+    {
+     "id": 2,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 5,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 6,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    },
+    {
+     "id": 2,
+     "supported": true,
+     "relevant": true
+    },
+    {
+     "id": 3,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 7,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 8,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ },
+ {
+  "task": 9,
+  "reply": {
+   "verdicts": [
+    {
+     "id": 1,
+     "supported": true,
+     "relevant": true
+    }
+   ]
+  }
+ }
+]

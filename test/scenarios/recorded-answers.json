@@ -1,0 +1,163 @@
+[
+ {
+  "status": "answered",
+  "claims": [
+   {
+    "text": "Either party must give 60 days written notice to end the lease.",
+    "evidence": [
+     {
+      "source": "S2",
+      "quote": "Either party may end this lease by giving 60 days written notice."
+     }
+    ]
+   }
+  ],
+  "missing": ""
+ },
+ {
+  "status": "not_found",
+  "claims": [],
+  "missing": ""
+ },
+ {
+  "status": "partial",
+  "claims": [
+   {
+    "text": "The passages do not describe a 5 year warranty. They state that the product has a 2 year limited warranty covering the motor.",
+    "evidence": [
+     {
+      "source": "S2",
+      "quote": "This product has a 2 year limited warranty covering the motor."
+     }
+    ]
+   }
+  ],
+  "missing": "The passages give no reason for a 5 year warranty and do not mention one."
+ },
+ {
+  "status": "answered",
+  "claims": [
+   {
+    "text": "The 2024 edition of the club rules gives the annual membership fee as 80 euros.",
+    "evidence": [
+     {
+      "source": "S1",
+      "quote": "Club rules, 2024 edition. The annual membership fee is 80 euros."
+     }
+    ]
+   },
+   {
+    "text": "The 2025 edition of the club rules gives the annual membership fee as 95 euros.",
+    "evidence": [
+     {
+      "source": "S2",
+      "quote": "Club rules, 2025 edition. The annual membership fee is 95 euros."
+     }
+    ]
+   }
+  ],
+  "missing": ""
+ },
+ {
+  "status": "answered",
+  "claims": [
+   {
+    "text": "No. Refunds are available within 14 days of purchase with a receipt, and 45 days is more than 14, so a refund after 45 days is outside this period.",
+    "evidence": [
+     {
+      "source": "S1",
+      "quote": "Refunds are available within 14 days of purchase with a receipt."
+     }
+    ]
+   }
+  ],
+  "missing": ""
+ },
+ {
+  "status": "answered",
+  "claims": [
+   {
+    "text": "3 standard rooms for one night cost 3 × 90 = 270 dollars before tax.",
+    "evidence": [
+     {
+      "source": "S1",
+      "quote": "A standard room costs 90 dollars per night."
+     }
+    ]
+   },
+   {
+    "text": "The city tax for 3 rooms for one night is 3 × 4 = 12 dollars.",
+    "evidence": [
+     {
+      "source": "S2",
+      "quote": "A city tax of 4 dollars per room per night is added to every booking."
+     }
+    ]
+   },
+   {
+    "text": "The total including city tax is 270 + 12 = 282 dollars.",
+    "evidence": [
+     {
+      "source": "S1",
+      "quote": "A standard room costs 90 dollars per night."
+     },
+     {
+      "source": "S2",
+      "quote": "A city tax of 4 dollars per room per night is added to every booking."
+     }
+    ]
+   }
+  ],
+  "missing": ""
+ },
+ {
+  "status": "answered",
+  "claims": [
+   {
+    "text": "全职员工每年享有二十二天带薪年假。",
+    "evidence": [
+     {
+      "source": "S2",
+      "quote": "本公司全职员工每年享有二十二天带薪年假。"
+     }
+    ]
+   }
+  ],
+  "missing": ""
+ },
+ {
+  "status": "answered",
+  "claims": [
+   {
+    "text": "Para cancelar el contrato, cualquiera de las partes debe avisar por escrito con 30 días de antelación.",
+    "evidence": [
+     {
+      "source": "S1",
+      "quote": "Either side may cancel the contract with 30 days notice in writing."
+     }
+    ]
+   }
+  ],
+  "missing": ""
+ },
+ {
+  "status": "partial",
+  "claims": [
+   {
+    "text": "On Saturdays the library opens at 10:00 and is open until 16:00.",
+    "evidence": [
+     {
+      "source": "S1",
+      "quote": "Saturday 10:00 to 16:00."
+     }
+    ]
+   }
+  ],
+  "missing": "The passages do not state how much overdue fines are."
+ },
+ {
+  "status": "not_found",
+  "claims": [],
+  "missing": ""
+ }
+]

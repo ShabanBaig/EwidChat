@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EwidChat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b4be0'/%3E%3Cpath d='M9 8h14v12H15l-6 5z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="shell">
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-7 5z"/><path class="ln" d="M8 8.500h8M8 12h5"/></svg></span>
+      <div><h1>EwidChat</h1><p>Chat with your PDFs, with sources</p></div>
+    </div>
+    <div class="actions">
+      <span id="model" class="chip" hidden></span>
+      <button type="button" id="clear">New chat</button>
+      <button type="button" id="lock" hidden>Lock</button>
+    </div>
+  </header>
+
+  <div id="app">
+    <aside>
+      <label id="drop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.500 8.500M12 4l4.500 4.500M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+        <strong>Add your PDFs</strong>
+        <span>Drop files here, or click to choose</span>
+        <input id="file" class="sr" type="file" accept="application/pdf,.pdf" multiple>
+      </label>
+      <div id="notes" aria-live="polite"></div>
+      <h2 class="label">Your documents</h2>
+      <ul id="docs"></ul>
+      <p class="privacy">PDF files stay in your browser and are cleared on reload. When you ask, their text is sent through this server to the AI provider.</p>
+    </aside>
+
+    <main>
+      <div id="log" aria-live="polite">
+        <div class="turn" id="intro">
+          <h2 class="hero">Ask your documents anything</h2>
+          <p id="introtext">If the documents don't contain the answer, EwidChat says it doesn't know.</p>
+          <ol class="how">
+            <li><b>Add PDFs</b><span>One file or several</span></li>
+            <li><b>Ask a question</b><span>Use your own words</span></li>
+            <li><b>Check the source</b><span>Click a page to see the quote</span></li>
+          </ol>
+          <div id="suggest"></div>
+        </div>
+      </div>
+      <form id="form" class="composer">
+        <div class="box">
+          <textarea id="input" rows="1" maxlength="2000" placeholder="Ask about your documents…" aria-label="Your question"></textarea>
+          <button class="primary" id="send">Ask</button>
+        </div>
+        <p class="hint">Enter to ask, Shift + Enter for a new line. Check important answers on the source page.</p>
+      </form>
+    </main>
+
+    <section id="viewer" aria-label="Source page">
+      <div id="vhead"><h2 id="vtitle"></h2><button type="button" id="vclose">Close</button></div>
+      <div id="vbody"></div>
+    </section>
+  </div>
+</div>
+
+<div id="gate" hidden>
+  <form id="login">
+    <span class="logo big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-7 5z"/><path class="ln" d="M8 8.500h8M8 12h5"/></svg></span>
+    <h2>Welcome to EwidChat</h2>
+    <label for="password">App password</label>
+    <div class="pw">
+      <input id="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+      <button type="button" id="reveal" aria-pressed="false">Show</button>
+    </div>
+    <div id="loginmsg" role="alert"></div>
+    <button class="primary">Unlock</button>
+    <details>
+      <summary>Password not working?</summary>
+      <p>This is the <b>APP_PASSWORD</b> of this server, not your AI key.</p>
+      <p>If you run the server, open a terminal in its folder:</p>
+      <ul>
+        <li><code>npm run check</code> shows warnings about your settings.</li>
+        <li><code>npm run password</code> makes a new password.</li>
+      </ul>
+      <p>Then restart the app. This also clears a "too many tries" lock. On a hosting platform, change APP_PASSWORD in its settings.</p>
+    </details>
+  </form>
+</div>
+<script src="core.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
