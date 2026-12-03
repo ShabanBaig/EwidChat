@@ -82,6 +82,7 @@
     return commands.some(command => clean === command.toLocaleLowerCase());
   }
 
+
   function chunk(text, max = 180) {
     const out = [];
     let rest = String(text).replace(/\s+/g, ' ').trim();
@@ -90,14 +91,15 @@
       let cut = 0;
       for (const m of head.matchAll(/[.!?;۔؟।](?=\s)|[。！？；]/g)) cut = m.index + 1;
       if (cut < max / 3) cut = head.lastIndexOf(' ') + 1 || max;
-      out.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
+      out.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
     }
     if (rest) out.push(rest);
     return out;
   }
 
-  // Prefer exact-language, natural/neural voices. Voice names vary by OS and browser;
-  // there is no reliable way to guarantee a premium voice is installed.
+  // Prefer exact-language voices on-device where possible, then favor natural or neural voices.
+  // Voice names vary by OS and browser; there is no reliable way to guarantee a premium voice is installed.
   function pickVoice(voices, lang) {
     const norm = s => String(s || '').toLowerCase().replace(/_/g, '-');
     const target = norm(lang), base = target.split('-')[0];
@@ -108,10 +110,10 @@
     const score = v => {
       const name = norm(v.name);
       let points = norm(v.lang) === target ? 30 : 0;
+      if (v.localService) points += 200;
       if (/neural|natural|premium|enhanced/.test(name)) points += 100;
       if (/microsoft|google|apple|siri/.test(name)) points += 25;
       if (/compact|espeak|mbrola|robot|default/.test(name)) points -= 80;
-      if (v.localService) points += 10;
       if (v.default) points += 5;
       return points;
     };
@@ -126,21 +128,28 @@
     let heard = null, talking = null;
     if (canSpeak) synth.getVoices();
 
+    // Resolves with { text } or { error }. error is 'aborted' when we stopped it ourselves.
     function listen(lang, onInterim) {
       stopListening();
       return new Promise(resolve => {
         let rec, text = '', error = '', done = false;
         const finish = value => { if (done) return; done = true; if (heard && heard.rec === rec) heard = null; resolve(value); };
         try {
-          rec = new Recognition(); rec.lang = lang; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+          rec = new Recognition();
+          rec.lang = lang; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
           rec.onresult = e => {
             let final = '', interim = '';
             for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (final += e.results[i][0].transcript) : (interim += e.results[i][0].transcript));
-            text = final.trim(); if (onInterim) onInterim((final + interim).trim());
+            text = final.trim();
+            if (onInterim) onInterim((final + interim).trim());
           };
           rec.onerror = e => { error = e.error || 'failed'; };
           rec.onend = () => finish(error === 'aborted' ? { error } : text ? { text } : { error: error || 'no-speech' });
-          heard = { rec, stop: () => rec.stop(), abort: () => { rec.onresult = null; try { rec.abort(); } catch (e) {} finish({ error: 'aborted' }); } };
+          heard = {
+            rec,
+            stop: () => rec.stop(),
+            abort: () => { rec.onresult = null; try { rec.abort(); } catch (e) { /* already stopped */ } finish({ error: 'aborted' }); }
+          };
           rec.start();
         } catch (e) { finish({ error: 'failed' }); }
       });
@@ -148,12 +157,14 @@
     function finishListening() { if (heard) { try { heard.stop(); } catch (e) { heard.abort(); } } }
     function stopListening() { if (heard) heard.abort(); }
 
+    // Resolves with { done }, { cancelled } or { done, noVoice } when this device lacks the language.
     function speak(parts, lang) {
       stopSpeaking();
       if (!canSpeak) return Promise.resolve({ cancelled: true });
       return new Promise(resolve => {
-        let voices = synth.getVoices();
-        const queue = []; let noVoice = false;
+        const voices = synth.getVoices();
+        const queue = [];
+        let noVoice = false;
         for (const p of parts) {
           const want = p.lang || (p.english ? 'en-US' : lang);
           const voice = pickVoice(voices, want);
@@ -174,8 +185,10 @@
           u.rate = 0.96; u.pitch = 1; u.volume = 1;
           let moved = false;
           const once = () => { if (moved) return; moved = true; win.clearTimeout(job.timer); next(); };
-          u.onend = once; u.onerror = once; job.current = u;
-          job.timer = win.setTimeout(once, 6000 + item.text.length * 160); synth.speak(u);
+          u.onend = once; u.onerror = once;
+          job.current = u;
+          job.timer = win.setTimeout(once, 6000 + item.text.length * 160);
+          synth.speak(u);
         };
         next();
       });
