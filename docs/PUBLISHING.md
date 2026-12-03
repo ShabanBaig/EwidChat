@@ -87,7 +87,6 @@ The `LICENSE` file is **PolyForm Strict 1.0.0**. It allows noncommercial use. It
 
 - A business, including a paying client, needs a separate **commercial license** from you. Put it in writing, and include permission to change the code if they need branding or other changes.
 - If you want others to be allowed to change and share the code for noncommercial purposes, compare [PolyForm Noncommercial 1.0.0](https://spdx.org/licenses/PolyForm-Noncommercial-1.0.0.html) instead.
-- Check that the name in `LICENSE` is your correct legal name.
 - Keep `THIRD-PARTY-NOTICES.md` and the license files under `public/vendor/`.
 
 This isn't legal advice. Ask a lawyer before relying on a license for paid work.

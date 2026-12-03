@@ -39,6 +39,28 @@ Under each answer, EwidChat says how much it read. For a large library it search
 
 **Always check important answers on the source page.** AI can misread a real quote.
 
+## Use your voice
+
+| You want | What to do |
+|---|---|
+| Speak one question | Select the **microphone**, speak, check the words in the box, then select **Ask**. Select the microphone again to finish early |
+| Hear one answer | Select **Listen** under it. Select **Stop reading** to stop |
+| Talk back and forth | Select **Start voice chat**. Speak. The app asks your question, reads the answer and its source, then listens again |
+| Skip the reading in voice chat | Select the **microphone** |
+| End voice chat | Select **End voice chat**, or say **stop** or **goodbye** (English words) |
+
+The first time on each page load, select **Allow voice**. Your browser may also ask to use the microphone.
+
+**Choose the language** you will speak under **Voice language**. The list has English, Urdu, Hindi, Arabic, Spanish, French, German, Portuguese and Chinese. What works depends on your browser and device. If there is no reading voice for a language, the answer stays on screen. Some app phrases, such as "I don't know" and the source, are read in English, and screen text is in English.
+
+In voice chat your question is sent **without a check first**. Look at the question on screen: voice recognition can hear words wrongly. Follow-up questions work like typed ones.
+
+Voice chat ends after two silences, on a problem, or when you leave the tab, select **New chat** or **Lock**, or add files. The app doesn't listen while it is reading. A question already being answered keeps going; select **Stop** to cancel it.
+
+**Browsers:** voice questions need speech recognition. Chrome and Safari support it, with limits. Firefox has it switched off by default. It may not work in Edge or other browsers. **Listen** needs only speech output. The microphone needs `https://`, or `localhost` on your own computer.
+
+**Privacy:** EwidChat's server receives the question as text, not your recording. But your **browser** may send your speech to an online service to turn it into text, and some reading voices are online, so answer text may be sent to them. The owner can switch voice off with `VOICE=false`.
+
 ## Other buttons
 
 - **Copy:** copies the answer and its page references

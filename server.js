@@ -41,7 +41,9 @@ function loadConfig(env) {
     fullReadBytes: Math.min(600, Math.max(20, num(env.FULL_READ_KB, 300))) * 1000,
     perMinute: num(env.RATE_LIMIT_PER_MINUTE, 10),
     perDay: num(env.DAILY_LIMIT, 200),
-    trustProxy: env.TRUST_PROXY === 'true'
+    trustProxy: env.TRUST_PROXY === 'true',
+    // The owner can switch voice off, for example for private documents.
+    voice: String(env.VOICE || '').trim().toLowerCase() !== 'false'
   };
   const loopback = ['127.0.0.1', 'localhost', '::1'].includes(cfg.host);
   cfg.localOnly = !cfg.password;
@@ -166,7 +168,7 @@ function createServer(cfg, { log = console.error } = {}) {
       if (cfg.localOnly && (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host || '') || req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.headers.forwarded))
         return send(res, 403, { code: 'local_only' });
       const url = (req.url || '/').split('?')[0];
-      if (req.method === 'GET' && url === '/api/config') return send(res, 200, { needsPassword: !!cfg.password });
+      if (req.method === 'GET' && url === '/api/config') return send(res, 200, { needsPassword: !!cfg.password, voice: cfg.voice });
       if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true });
       if (req.method === 'POST' && url === '/api/login') {
         const s = checkPassword(req);

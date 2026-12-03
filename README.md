@@ -1,230 +1,100 @@
-<div align="center">
-
 # EwidChat
 
-### Ask questions about your PDFs. Get answers with source-page citations.
+**Chat with your PDFs, with sources.** Add documents and ask questions. Each statement in an answer links to a source page. When the answer isn't in your documents, EwidChat says **"I don't know"**.
 
-**Self-hosted PDF chat app. Ask questions and get answers with source pages and highlighted quotes, or "I don't know" when no supported answer is found. Use your own AI key: Anthropic, OpenRouter, Gemini, OpenAI or compatible. Password protection included.**
+![EwidChat showing an answer, its source page with the quote highlighted, and an "I don't know" reply](docs/images/chat-light.png)
 
-[![CI](https://github.com/ShabanBaig/ewidchat/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ShabanBaig/ewidchat/actions/workflows/test.yml)
-[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![License: PolyForm Strict](https://img.shields.io/badge/License-PolyForm%20Strict%201.0.0-blue)](LICENSE)
-[![Source available](https://img.shields.io/badge/Source-Available-informational)](LICENSE)
+*The pictures use the fictional sample handbook and a stand-in for the AI.*
 
-[Get started](#quick-start) · [See screenshots](#screenshots) · [Read the guides](#documentation) · [License](#license)
+## Features
 
-</div>
+- **Talk to your PDFs:** ask by voice, hear the answer and its source, or use hands-free voice chat in [supported browsers](docs/USER-GUIDE.md#use-your-voice)
+- **Source pages:** click a citation to open the page and see the quote
+- **Checked answers:** each quote must exist in the document, then a second AI check reviews it. AI can still be wrong, so check important answers
+- **Your own AI key:** Anthropic, OpenRouter, Google Gemini, OpenAI or another OpenAI-compatible service
+- **Simple to run:** needs only Node.js 22 or newer. No `npm install`, database or build step
+- **Password protection**, request limits, and light, dark and phone layouts
+- **No outside page requests:** the PDF reader is included. Document text is sent to your server and your AI provider when you ask. Optional voice uses your browser's speech features, which may be online
 
----
+## Download
 
-## See EwidChat
-
-![EwidChat showing a question, an answer with source-page references, and a highlighted quote](docs/images/chat-light.png)
-
-
-## What it does
-
-Upload PDF documents, ask questions in everyday language, and review answers alongside the source pages and highlighted quotes used as evidence.
-
-- **Answers with citations:** statements include file and page references that open the source page.
-- **Evidence checks:** the server checks that each quoted passage exists in the cited source. A second AI check reviews whether the quote supports the statement.
-- **Honest unknowns:** unsupported statements are removed; when no supported answer remains, EwidChat says **“I don't know.”**
-- **Multiple AI providers:** use Anthropic, OpenRouter, Google Gemini, OpenAI, or another compatible service.
-- **Simple local setup:** Node.js 22 or newer; no database, build step, or `npm install` required.
-- **Password and usage controls:** shared-password protection, per-minute limits, and a daily question limit.
-- **Responsive interface:** light mode, dark mode, and a phone layout.
-
-> 
-## Screenshots
-
-| Light mode | Dark mode |
+| Way | How |
 |---|---|
-| ![EwidChat in light mode](docs/images/chat-light.png) | ![EwidChat in dark mode](docs/images/chat-dark.png) |
-
-| Sign-in screen | Phone layout |
-|---|---|
-| ![EwidChat password screen](docs/images/login.png) | <img src="docs/images/chat-phone.png" alt="EwidChat on a phone" width="260"> |
+| ZIP (easiest) | On this GitHub page, click **Code**, then **Download ZIP**, and unzip it |
+| Git | `git clone https://github.com/ShabanBaig/ewidchat.git` |
+| A numbered version | Open [Releases](../../releases), if the owner has published one |
 
 ## Quick start
 
-### Requirements
+1. Install [Node.js](https://nodejs.org) 22 or newer.
+2. Open a terminal in the project folder (the one that contains `package.json`).
+3. Make your settings file.
 
-- Windows, macOS, or Linux
-- [Node.js 22 or newer](https://nodejs.org/)
-- An API key from one supported AI provider. Providers may charge for usage; set a spending limit with your provider.
+   Windows:
 
-### 1. Download the project
+   ```bat
+   copy .env.example .env
+   ```
 
-- **ZIP:** select **Code → Download ZIP** on this GitHub page, then extract the archive.
-- **Git:**
+   macOS or Linux:
 
-  ```bash
-  git clone https://github.com/ShabanBaig/ewidchat.git
-  cd ewidchat
-  ```
+   ```bash
+   cp .env.example .env
+   ```
 
-### 2. Create your private settings file
+4. Open `.env` in a text editor. Paste your API key into **one** provider section and save.
+5. Run these commands. The first makes your app password and shows it once. The second checks your settings. The third starts the app.
 
-Open a terminal in the project folder (the folder containing `package.json`). Then create `.env` from the example:
+   ```bash
+   npm run password
+   npm run check
+   npm start
+   ```
 
-**Windows (Command Prompt):**
+6. Open <http://localhost:3000> and enter the password.
 
-```bat
-copy .env.example .env
-```
+You need your own API key. AI providers may charge for each question.
 
-**macOS / Linux:**
+New to this? Follow the [step-by-step setup guide](docs/GETTING-STARTED.md).
 
-```bash
-cp .env.example .env
-```
+## Guides
 
-Open `.env` in a text editor. Add your API key to **one** provider section, then save. Keep real keys and passwords in `.env` only. **Never commit or share `.env`.**
-
-### 3. Set a password and start
-
-```bash
-npm run password
-npm run check
-npm start
-```
-
-Copy the generated password and keep it somewhere safe. Open [http://localhost:3000](http://localhost:3000) in your browser and enter the password. Keep the terminal running while you use EwidChat; press `Ctrl + C` to stop it.
-
-You do not need to run `npm install` for this project.
-
-**First time using EwidChat?** Follow the complete [Getting Started guide](docs/GETTING-STARTED.md) for step-by-step instructions on Windows, macOS, and Linux.
-
-## How to use it
-
-1. Open EwidChat and unlock it with your app password.
-2. Try an example question using the fictional sample handbook.
-3. Select **Add your PDFs** or drag PDF files into the upload area. Adding your own PDFs removes the sample.
-4. Ask a question about the documents.
-5. Select a **file · page** citation to open the source page and inspect the highlighted quote.
-6. Use **Copy**, **New chat**, **View**, **Stop**, and **Lock** as needed.
-
-For the full walkthrough and limits, see the [User Guide](docs/USER-GUIDE.md).
-
-## How answer checking works
-
-1. The browser extracts text from each PDF page.
-2. Your question and extracted document text are sent to your EwidChat server when you ask a question.
-3. Small document collections are read completely. Larger collections are searched for relevant passages first.
-4. The AI drafts statements with supporting quotes.
-5. The server removes statements whose quotes do not appear in the cited passage. A loosely copied quote can receive one retry under the same check.
-6. A second AI check reviews whether each quote supports its statement and answers the question.
-7. EwidChat returns the supported answer, a partial answer, or **“I don't know.”**
-
-An error does not become an unchecked answer. However, AI checks are not a guarantee of correctness; verify important answers against the original PDF.
-
-## Privacy, security, and limits
-
-- PDF files stay in the visitor's browser. Extracted text and the question are sent to your EwidChat server and then to the selected AI provider (through OpenRouter if configured).
-- The server does not save documents or questions. Your hosting provider, proxy, or AI provider may have its own data handling and logging policies.
-- There is one shared app password, not individual user accounts. Anyone with the password can use the configured AI account and its credits.
-- Use HTTPS when hosting publicly. Never use no-password mode on a hosted server or behind a tunnel/proxy.
-- Set an AI-provider spending limit. The app's daily question count resets when the server restarts.
-- Scanned PDFs need OCR before upload. Tables, columns, and right-to-left text may not be read accurately.
-- Current limits: 40 MB and 800 pages per PDF; up to 20 files, 2,000 pages, about 5 million characters and 8 MB per question; up to 4 questions at once.
-- Chat and uploaded files are cleared when the page reloads.
-- This project has **not** had an independent security audit.
-
-Read [How It Works](docs/HOW-IT-WORKS.md) for the full data-flow explanation and [Security](SECURITY.md) for responsible reporting.
-
-## AI providers and configuration
-
-EwidChat supports:
-
-| Provider | `.env` key | Provider value (when selecting among multiple keys) |
-|---|---|---|
-| Anthropic | `ANTHROPIC_API_KEY` | `anthropic` |
-| OpenRouter | `OPENROUTER_API_KEY` | `openrouter` |
-| Google Gemini | `GEMINI_API_KEY` | `gemini` |
-| OpenAI | `OPENAI_API_KEY` | `openai` |
-| Other OpenAI-compatible service | `CUSTOM_API_KEY` | `custom` |
-
-You can select a model and configure the password, host, port, request limits, and retrieval settings in `.env`. See the complete [Configuration Guide](docs/CONFIGURATION.md) before changing advanced settings.
-
-## Documentation
-
-| Guide | Contents |
+| Guide | What is in it |
 |---|---|
-| [Getting Started](docs/GETTING-STARTED.md) | Download, requirements, setup, first run, and updates |
-| [User Guide](docs/USER-GUIDE.md) | Login, PDF uploads, asking questions, citations, and controls |
-| [Configuration](docs/CONFIGURATION.md) | API keys, providers, models, password, and environment settings |
-| [How It Works](docs/HOW-IT-WORKS.md) | Answer verification, privacy, data flow, limits, project structure, and tests |
-| [Hosting and Deployment](docs/DEPLOYMENT.md) | Node.js platforms, VPS with Nginx, and Docker |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common setup, login, PDF, provider, and hosting problems |
-| [Publishing on GitHub](docs/PUBLISHING.md) | Repository setup, safe publishing, releases, and owner guidance |
-| [Security Policy](SECURITY.md) | How to report a vulnerability and respond to leaked credentials |
-| [Contributing](CONTRIBUTING.md) | How to report bugs and suggest ideas under the project license |
-| [Changelog](CHANGELOG.md) | Version history |
-| [Third-party Notices](THIRD-PARTY-NOTICES.md) | Notices and licenses for included third-party software |
+| [Getting started](docs/GETTING-STARTED.md) | Download, install and first run on Windows, Mac and Linux |
+| [User guide](docs/USER-GUIDE.md) | Adding PDFs, asking questions, reading answers |
+| [Settings](docs/CONFIGURATION.md) | API keys, changing the AI model, password, all options |
+| [Hosting](docs/DEPLOYMENT.md) | Put it online with a Node.js platform, VPS or Docker |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common errors and fixes |
+| [How it works](docs/HOW-IT-WORKS.md) | "I don't know" checks, privacy, limits, project files |
+| [Publishing](docs/PUBLISHING.md) | For the owner: upload to GitHub and release versions |
 
-## Run checks
+## More screenshots
 
-The automated test suite uses a mock AI provider and does not need a real API key:
+| Dark mode | Phone | Login |
+|---|---|---|
+| ![Dark mode](docs/images/chat-dark.png) | <img src="docs/images/chat-phone.png" alt="Phone layout" width="220"> | ![Login screen](docs/images/login.png) |
 
-```bash
-npm test
-```
+## Project
 
-Check local environment settings without printing their values:
+- [Contributing](CONTRIBUTING.md): report problems or suggest changes
+- [Security](SECURITY.md): report security problems
+- [Changelog](CHANGELOG.md): what changed in each version
 
-```bash
-npm run check
-```
+## License
 
-To test your own provider key and model, run:
+EwidChat is **source-available, not open source**. It is licensed under the [PolyForm Strict License 1.0.0](LICENSE). Copyright 2026 Shaban Baig.
 
-```bash
-npm run live-test
-```
+In short (the [LICENSE](LICENSE) text is what counts):
 
-This makes approximately 18–25 real AI calls and may incur provider charges. The browser end-to-end test has separate Python and Playwright requirements; see [How It Works → Tests](docs/HOW-IT-WORKS.md#tests).
+| | |
+|---|---|
+| Use for noncommercial purposes, such as personal study or hobby projects | Allowed |
+| Use by schools, charities, public research and government bodies | Allowed |
+| Commercial use, such as use in a business | Not allowed without a separate commercial license from the owner |
+| Change the code or build new work from it | Not allowed by this license |
+| Share or redistribute copies | Not allowed by this license |
 
-## Hosting
+GitHub's own terms still let people view and fork a public repository on GitHub. For commercial use, ask the owner through [Issues](../../issues) without posting private details.
 
-EwidChat needs a Node.js server process that stays running. It can be hosted on a Node.js application platform, VPS, or Docker host. **GitHub Pages and PHP-only shared hosting cannot run the server.** Serverless hosting requires code changes.
-
-Public hosting requires HTTPS, a strong app password, and private environment-variable settings on the host. Follow the [Deployment Guide](docs/DEPLOYMENT.md). Its live-hosting, Docker, and Nginx steps have not yet been tested on a live server.
-
-## Project structure
-
-```text
-ewidchat/
-├── .github/             # GitHub Actions workflow and issue templates
-├── docs/                # Setup, usage, configuration, deployment, and help
-│   └── images/          # README and guide screenshots
-├── lib/                 # Core logic, environment handling, AI providers
-├── public/              # Browser app, styles, sample PDF, bundled PDF.js
-├── scripts/             # Check, password, safety, and live-test commands
-├── test/                # Automated tests and test scenarios
-├── server.js            # Node.js application server
-├── .env.example         # Blank environment-variable template
-├── Dockerfile           # Docker image definition
-├── LICENSE              # PolyForm Strict 1.0.0 terms
-└── README.md
-```
-
-## License and permitted use
-
-EwidChat is **source-available, not open source**. The repository is licensed under the [PolyForm Strict License 1.0.0](LICENSE), copyright 2026 Shaban Baig.
-
-- Noncommercial use is permitted under the license terms.
-- Commercial use, including use by a business, requires a separate commercial license from the owner.
-- The license does not grant permission to modify or redistribute the project.
-- Included third-party components retain their own licenses; see [Third-party notices](THIRD-PARTY-NOTICES.md).
-
-GitHub's platform terms may allow users to view or fork a public repository on GitHub; that does not grant additional rights under the project's license. Read the full [LICENSE](LICENSE) before using EwidChat. For commercial licensing questions, contact the owner privately rather than posting confidential details in a public issue.
-
----
-
-<div align="center">
-
-**EwidChat · Chat with your PDFs, with sources.**
-
-[Back to top](#ewidchat)
-
-</div>
+Included third-party software keeps its own license. See [Third-party notices](THIRD-PARTY-NOTICES.md).

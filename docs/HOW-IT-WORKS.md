@@ -30,6 +30,10 @@
 - Use HTTPS on a public address.
 - The project has not had an independent security audit.
 
+## Voice
+
+Voice adds no new AI call and no key. The browser turns speech into text, the text goes through the same source checks as a typed question, and the browser reads the checked result aloud. The browser may use online services for both steps.
+
 ## Limits
 
 - Scanned PDFs need OCR first. Tables, columns and right-to-left text may not be read well.
@@ -44,6 +48,7 @@
 |---|---|
 | `server.js` | Web server, password and limits |
 | `lib/core.js` | Search, AI instructions and source checks |
+| `public/voice.js` | Voice questions and spoken answers, using the browser's speech features |
 | `lib/providers.js` | Connections to AI providers |
 | `lib/env.js` | Reads the `.env` settings |
 | `public/` | The web page, sample PDF and bundled PDF reader |
@@ -78,5 +83,7 @@ python3 -m pip install playwright reportlab
 python3 -m playwright install chromium
 python3 test/e2e.py
 ```
+
+The voice browser tests use a pretend microphone and speaker. Real voice recognition has not been tested.
 
 The automated tests check the app. They don't measure how good a live AI model is.
