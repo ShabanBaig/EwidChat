@@ -93,6 +93,7 @@ Capital letters matter. Spaces at the start or end are ignored. If a correct pas
 | `RATE_LIMIT_PER_MINUTE` | `10` | Questions per visitor IP address per minute |
 | `DAILY_LIMIT` | `200` | Questions per day for the whole server (UTC day; resets on restart) |
 | `TRUST_PROXY` | `false` | `true` only behind your own reverse proxy |
+| `VOICE` | `true` | `false` hides the voice buttons. See [Use your voice](USER-GUIDE.md#use-your-voice) |
 | `FULL_READ_KB` | `300` | Libraries up to this much text are read completely (20 to 600) |
 | `EFFORT` | empty | `low`, `medium` or `high`, for models that support it |
 | `QUICK_MODEL` | provider default | Writes search keywords for large libraries |

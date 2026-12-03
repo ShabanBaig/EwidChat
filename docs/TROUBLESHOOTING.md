@@ -54,6 +54,23 @@ For Docker, leave out the quotes. These common mistakes cause problems: a note a
 | "I don't know", but the answer is there | Ask with the document's own words. Check the page has readable text |
 | No readable text | The PDF is probably a scan. Run OCR on it |
 
+## Voice
+
+| Problem | Fix |
+|---|---|
+| No voice buttons | Check that `VOICE` isn't `false`, then restart. Use an up-to-date Chrome or Safari |
+| "This browser can't take voice questions" | The browser has no speech recognition. Type instead; **Listen** may still work |
+| "The microphone is blocked" | Allow the microphone for this site in the browser, and for the browser in your computer or phone settings. Online, use `https://` |
+| "No microphone was found" | Connect or choose a microphone in your system settings |
+| "This browser didn't allow speech recognition" | Check the browser's microphone and dictation settings. On Apple devices, check that Siri or Dictation is on. Or try Chrome |
+| "The browser's speech service couldn't be reached" | Check your internet. Some browsers need it for voice |
+| "This browser can't listen in that language" | Choose another **Voice language** |
+| "I didn't hear anything" | Wait for **Listening**, then speak closer to the microphone |
+| Voice input couldn't start | Close other apps using the microphone, reload, and try again |
+| Wrong words | Choose the right language. Use the single microphone button to check words before asking |
+| No sound | Turn up the volume, select **Listen**, and check that your device has a voice for the language |
+| It hears itself or others | Use headphones in a quiet place |
+
 ## Hosting
 
 | Problem | Fix |

@@ -166,3 +166,43 @@ test('closing the browser request cancels the model call and frees the slot', as
   }
   hang = false; assert.equal((await ask()).last.result.status, 'answered');
 });
+
+
+test('Live Talk mints a short-lived Realtime token server-side and never returns the standard API key', async t => {
+  const cfg = loadConfig({
+    PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'anthropic-secret',
+    OPENAI_API_KEY: 'openai-server-secret', APP_PASSWORD: PW
+  });
+  const server = createServer(cfg, { log: () => {} });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+
+  const originalFetch = global.fetch;
+  let upstreamBody, upstreamAuth;
+  global.fetch = async (url, options) => {
+    if (url === 'https://api.openai.com/v1/realtime/client_secrets') {
+      upstreamAuth = options.headers.authorization;
+      upstreamBody = JSON.parse(options.body);
+      return new Response(JSON.stringify({ value: 'ek_short-lived-token', expires_at: 123456 }), {
+        status: 200, headers: { 'content-type': 'application/json' }
+      });
+    }
+    return originalFetch(url, options);
+  };
+  t.after(() => { global.fetch = originalFetch; });
+
+  const response = await originalFetch('http://127.0.0.1:' + server.address().port + '/api/live/session', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-app-password': PW },
+    body: JSON.stringify({ language: 'ur-PK' })
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.value, 'ek_short-lived-token');
+  assert.equal(data.expires_at, 123456);
+  assert.equal(upstreamAuth, 'Bearer openai-server-secret');
+  assert.equal(upstreamBody.session.model, 'gpt-realtime-2.1');
+  assert.equal(upstreamBody.session.audio.output.voice, 'cedar');
+  assert.match(upstreamBody.session.instructions, /ur-PK/);
+  assert(!JSON.stringify(data).includes('openai-server-secret'));
+});

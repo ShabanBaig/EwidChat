@@ -1,8 +1,11 @@
 import * as pdfjsLib from './vendor/pdfjs/pdf.min.mjs';
+import { createLiveTalk } from './live.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
 const vendor = dir => new URL('./vendor/pdfjs/' + dir + '/', import.meta.url).href;
 const Core = window.EwidCore;
+const Voice = window.EwidVoice, voice = Voice.create(window);
+let voiceOn = false, liveEnabled = false, voiceAllowed = false, afterAllow = null, chatting = false, listening = false, reading = false, speakingButton = null, voiceTurn = 0;
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const MAX_FILE = 40 * 1024 * 1024, MAX_PAGES = 800;
@@ -44,6 +47,7 @@ async function readPdf(data, name, isSample) {
 const note = (text, cls) => $('notes').append(el('p', cls || 'err', text));
 
 async function addFiles(files) {
+  stopVoice();
   $('notes').replaceChildren();
   for (const f of files) {
     if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { note(f.name + ' is not a PDF.'); continue; }
@@ -171,6 +175,7 @@ async function requestAnswer(payload, signal, onStage) {
 const showGate = on => { $('gate').hidden = !on; $('login').hidden = !on; $('shell').inert = on; };
 
 function lock(message) {
+  stopVoice();
   ready = false; password = '';
   try { sessionStorage.removeItem('ewidchat-password'); } catch (e) {}
   if (running) running.abort();
@@ -266,6 +271,14 @@ function renderResult(box, r) {
     catch (e) { copy.textContent = 'Select the text to copy'; }
     setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
   };
+  if (voiceOn && voice.canSpeak) {
+    const hear = el('button', 'copy listen', 'Listen'); hear.type = 'button';
+    hear.onclick = () => {
+      if (speakingButton === hear) return stopVoice();
+      withVoiceAllowed(() => { stopVoice(); readAloud(Voice.spokenParts(r, lang()), hear); });
+    };
+    box.lastListen = hear; foot.append(hear);
+  }
   foot.append(copy); box.append(foot);
 }
 
@@ -274,6 +287,7 @@ async function ask(question) {
   const turn = el('div', 'turn'), status = el('p', 'status', 'Starting…');
   turn.append(el('p', 'q', question), status); $('log').append(turn); turn.scrollIntoView({ block: 'end' });
   const ctl = new AbortController(); running = ctl; $('input').value = ''; grow(); renderDocs();
+  let outcome;
   try {
     const result = await requestAnswer({
       question, history, docs: docs.map(d => ({ id: d.id, name: d.name, pages: d.pages.map(p => ({ n: p.n, text: p.text })) }))
@@ -283,17 +297,138 @@ async function ask(question) {
     const card = el('div', 'answer'); turn.append(card); renderResult(card, result);
     history.push({ question, answer: result.status === 'not_found' ? 'Not found in the documents.' : result.claims.map(c => c.text).join(' ').slice(0, 1200) });
     history = history.slice(-4);
+    outcome = { result, button: card.lastListen };
   } catch (e) {
     const code = ctl.signal.aborted ? 'cancelled' : e && e.code;
     status.className = 'err';
     status.textContent = ERRORS[code] || 'Something went wrong. No answer is shown. Try again.';
-    if (code !== 'cancelled') { const retry = el('button', null, 'Try again'); retry.type = 'button'; retry.onclick = () => { turn.remove(); ask(question); }; turn.append(retry); }
+    if (code !== 'cancelled') { const retry = el('button', null, 'Try again'); retry.type = 'button'; retry.onclick = () => { stopVoice(); turn.remove(); ask(question); }; turn.append(retry); }
     if (code === 'password') lock(ERRORS.password);
+    outcome = { error: status.textContent, code };
   }
   running = null; renderDocs(); turn.scrollIntoView({ block: 'nearest' });
+  return outcome;
 }
 
-function newChat() { if (running) running.abort(); history = []; $('log').replaceChildren($('intro')); closeViewer(); }
+function newChat() { stopVoice(); if (running) running.abort(); history = []; $('log').replaceChildren($('intro')); closeViewer(); }
+
+/* ---------- voice ---------- */
+const lang = () => $('lang').value;
+const NO_LISTENING = "This browser can't take voice questions. You can still use Listen on answers.";
+// With nothing else to report, a browser that can't listen keeps showing why.
+const say = text => { $('voicestatus').textContent = text || (voice.canListen ? '' : NO_LISTENING); };
+const liveTalk = createLiveTalk({ getHeaders: () => headers(), onStatus: text => { say(text); paintVoice(); } });
+const canAsk = () => ready && !running && !loading && !!docs.length;
+
+// Ask before the first use each time the page is opened, because the browser's speech service may be online.
+function withVoiceAllowed(action) {
+  if (voiceAllowed) return action();
+  afterAllow = action; $('voiceask').hidden = false; $('voiceyes').focus();
+}
+
+function paintVoice() {
+  if ($('live')) {
+    $('live').textContent = liveTalk.active ? 'End Live Talk' : 'Live Talk';
+    $('live').setAttribute('aria-pressed', String(liveTalk.active));
+    $('live').disabled = !liveTalk.active && !ready;
+  }
+  $('mic').setAttribute('aria-pressed', String(listening));
+  $('mic').title = listening ? 'Finish speaking' : 'Speak your question';
+  $('mic').setAttribute('aria-label', $('mic').title);
+  $('talk').setAttribute('aria-pressed', String(chatting));
+  $('talk').textContent = chatting ? 'End voice chat' : 'Start voice chat';
+  // While voice chat reads an answer, the microphone button skips to listening.
+  $('mic').disabled = !listening && !(chatting && reading) && (chatting || !canAsk());
+  if (chatting && reading) { $('mic').title = 'Skip reading and speak'; $('mic').setAttribute('aria-label', $('mic').title); }
+  $('talk').disabled = !chatting && !canAsk();
+}
+
+// Stops the microphone and any reading. A question already being answered keeps going.
+function stopVoice(message) {
+  liveTalk.stop();
+  voiceTurn++; chatting = false; listening = false; reading = false; afterAllow = null;
+  voice.stopAll();
+  if (speakingButton) { speakingButton.textContent = 'Listen'; speakingButton = null; }
+  $('voiceask').hidden = true;
+  say(message); paintVoice();
+}
+
+async function readAloud(parts, button) {
+  if (button) { speakingButton = button; button.textContent = 'Stop reading'; }
+  const out = await voice.speak(parts, lang());
+  if (button && speakingButton === button) { button.textContent = 'Listen'; speakingButton = null; }
+  if (out.noVoice) say('This device has no voice for part of the answer. Read it on screen.');
+  return out;
+}
+
+async function listenOnce() {
+  const turn = voiceTurn, before = $('input').value;
+  listening = true; paintVoice(); say('Listening… speak now.');
+  const out = await voice.listen(lang(), text => { if (turn === voiceTurn) { $('input').value = text.slice(0, 2000); grow(); } });
+  if (turn !== voiceTurn) return null;
+  listening = false; paintVoice();
+  if (!out.text) { $('input').value = before; grow(); }
+  return out;
+}
+
+// Microphone button: puts your words in the box, so you can check them before asking.
+async function dictate() {
+  stopVoice();
+  const out = await listenOnce();
+  if (!out) return;
+  if (out.text) { $('input').value = out.text.slice(0, 2000); grow(); say('Check your question, then select Ask.'); $('send').focus(); }
+  else say(Voice.PROBLEMS[out.error] || (out.error === 'aborted' ? '' : Voice.PROBLEMS.failed));
+}
+
+// Voice chat: listen, ask, read the answer, listen again.
+async function voiceChat() {
+  stopVoice(); chatting = true; paintVoice();
+  const turn = voiceTurn, ended = () => turn !== voiceTurn;
+  let silent = 0;
+  while (!ended()) {
+    if (!canAsk()) return stopVoice('Voice chat ended.');
+    $('input').value = '';
+    const out = await listenOnce();
+    if (!out || ended()) return;
+    if (!out.text) {
+      if (out.error === 'no-speech' && ++silent < 2) continue;
+      return stopVoice(out.error === 'no-speech' ? "Voice chat ended because I didn't hear anything." : Voice.PROBLEMS[out.error] || 'Voice chat ended.');
+    }
+    silent = 0;
+    if (Voice.isStopCommand(out.text, lang())) { $('input').value = ''; grow(); return stopVoice('Voice chat ended.'); }
+    say('Checking your documents…');
+    const reply = await ask(out.text.slice(0, 2000));
+    if (ended()) return;
+    if (!reply || !reply.result) {
+      stopVoice('Voice chat ended because of a problem.');
+      if (reply && reply.error && reply.code !== 'cancelled') readAloud([{ text: reply.error, english: true }]);
+      return;
+    }
+    say('Reading the answer. Select the microphone to skip.');
+    reading = true; paintVoice();
+    const spoken = await readAloud(Voice.spokenParts(reply.result, lang()), reply.button);
+    if (ended()) return;
+    reading = false; paintVoice();
+    if (spoken.noVoice) await new Promise(r => setTimeout(r, 2500));
+  }
+}
+
+function setupVoice() {
+  if (!voiceOn) return;
+  if (!voice.canListen && !voice.canSpeak && !liveEnabled) return;
+  let saved = ''; try { saved = localStorage.getItem('ewidchat-voice-language') || ''; } catch (e) {}
+  $('lang').replaceChildren(...Voice.LANGUAGES.map(([code, name]) => { const o = el('option', null, name); o.value = code; return o; }));
+  const mine = String(navigator.language || 'en-US').toLowerCase();
+  const match = Voice.LANGUAGES.find(l => l[0] === saved) || Voice.LANGUAGES.find(l => l[0].toLowerCase() === mine)
+    || Voice.LANGUAGES.find(l => l[0].slice(0, 2) === mine.slice(0, 2));
+  $('lang').value = match ? match[0] : 'en-US';
+  $('voicebar').hidden = false;
+  $('live').hidden = !liveEnabled;
+  $('lang').hidden = !voice.canListen && !voice.canSpeak && !liveEnabled;
+  $('mic').hidden = !voice.canListen;
+  $('talk').hidden = !(voice.canListen && voice.canSpeak);
+  say('');
+}
 
 function sync() {
   const send = $('send');
@@ -302,6 +437,7 @@ function sync() {
   $('clear').disabled = !!running;
   $('file').disabled = !!running || !!loading;
   document.querySelectorAll('#suggest button').forEach(b => b.disabled = !!running || !ready || !docs.length || !!loading);
+  paintVoice();
 }
 
 $('login').onsubmit = e => { e.preventDefault(); password = $('password').value; login().catch(() => lock(ERRORS.network)); };
@@ -311,10 +447,28 @@ $('reveal').onclick = () => {
   $('password').type = show ? 'text' : 'password';
   $('reveal').textContent = show ? 'Hide' : 'Show'; $('reveal').setAttribute('aria-pressed', String(show));
 };
+// A typed or checked question ends any listening or reading first.
+function typed() { const q = $('input').value.trim(); stopVoice(); ask(q); }
+$('mic').onclick = () => {
+  if (listening) return voice.finishListening();
+  if (chatting) return voice.stopSpeaking(); // skip the reading and listen again
+  withVoiceAllowed(dictate);
+};
+$('talk').onclick = () => { if (chatting) stopVoice('Voice chat ended.'); else withVoiceAllowed(voiceChat); };
+$('live').onclick = () => {
+  if (liveTalk.active) { liveTalk.stop(); paintVoice(); return; }
+  stopVoice();
+  withVoiceAllowed(() => liveTalk.start(lang()));
+};
+$('voiceyes').onclick = () => { voiceAllowed = true; $('voiceask').hidden = true; const next = afterAllow; afterAllow = null; if (next) next(); };
+$('voiceno').onclick = () => { afterAllow = null; $('voiceask').hidden = true; };
+$('lang').onchange = () => { stopVoice(); try { localStorage.setItem('ewidchat-voice-language', lang()); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (document.hidden && (chatting || listening || speakingButton || liveTalk.active)) stopVoice('Voice stopped because you left this tab.'); });
+window.addEventListener('pagehide', () => { voice.stopAll(); liveTalk.stop(); });
 $('input').oninput = grow;
-$('form').onsubmit = e => { e.preventDefault(); if (running) running.abort(); else ask($('input').value.trim()); };
-$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!running) ask($('input').value.trim()); } };
-$('clear').onclick = newChat;
+$('form').onsubmit = e => { e.preventDefault(); if (running) { stopVoice(); running.abort(); } else typed(); };
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!running) typed(); } };
+$('clear').onclick = () => newChat();
 $('vclose').onclick = closeViewer;
 $('file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
 const dz = $('drop');
@@ -323,7 +477,7 @@ dz.ondragover = () => dz.classList.add('over'); dz.ondragleave = () => dz.classL
 window.addEventListener('drop', e => { dz.classList.remove('over'); if (ready && !running && !loading && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 
 for (const q of ['How many days of annual leave do full-time staff get?', 'Can contractors work remotely?', 'What is the parental leave policy?']) {
-  const b = el('button', null, q); b.type = 'button'; b.onclick = () => ask(q); $('suggest').append(b);
+  const b = el('button', null, q); b.type = 'button'; b.onclick = () => { stopVoice(); ask(q); }; $('suggest').append(b);
 }
 
 (async () => {
@@ -339,7 +493,8 @@ for (const q of ['How many days of annual leave do full-time staff get?', 'Can c
 })();
 (async () => {
   try {
-    needsPassword = (await (await fetch('api/config')).json()).needsPassword;
+    const config = await (await fetch('api/config')).json();
+    needsPassword = config.needsPassword; voiceOn = config.voice !== false; liveEnabled = config.liveTalk === true; setupVoice();
     if (!needsPassword || password) await login();
     else lock();
   } catch (e) { note(ERRORS.network); }

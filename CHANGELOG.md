@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Voice: speak a question, **Listen** to an answer, or use hands-free voice chat
+- Choice of voice language, a privacy question before first use, and `VOICE=false` to switch voice off
+- Fixed a timing problem in the browser test
+
 ## 1.0.0
 
 First version.

@@ -32,7 +32,7 @@
       <div id="notes" aria-live="polite"></div>
       <h2 class="label">Your documents</h2>
       <ul id="docs"></ul>
-      <p class="privacy">PDF files stay in your browser and are cleared on reload. When you ask, their text is sent through this server to the AI provider.</p>
+      <p class="privacy">PDF files stay in your browser and are cleared on reload. When you ask, their text is sent through this server to the AI provider. Voice uses your browser's speech features, which may be online.</p>
     </aside>
 
     <main>
@@ -50,8 +50,20 @@
       </div>
       <form id="form" class="composer">
         <div class="box">
-          <textarea id="input" rows="1" maxlength="2000" placeholder="Ask about your documents…" aria-label="Your question"></textarea>
+          <textarea id="input" rows="1" maxlength="2000" placeholder="Ask a question…" aria-label="Your question"></textarea>
+          <button type="button" id="mic" aria-label="Speak your question" title="Speak your question" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button class="primary" id="send">Ask</button>
+        </div>
+        <div id="voicebar" hidden>
+          <button type="button" id="talk" aria-pressed="false">Start voice chat</button>
+          <button type="button" id="live" aria-pressed="false" hidden>Live Talk</button>
+          <label>Voice language <select id="lang"></select></label>
+          <span id="voicestatus" role="status"></span>
+        </div>
+        <div id="voiceask" role="group" aria-label="Allow voice" hidden>
+          <p><b>Before you use voice:</b> your browser may send what you say to an online speech service (run by the browser's maker or another company) to turn it into text. Some reading voices are online too. Live Talk sends microphone audio directly to OpenAI over an encrypted real-time connection for speech-to-speech processing and may incur separate OpenAI API charges. Don't use voice for private information unless you accept this.</p>
+          <button type="button" class="primary" id="voiceyes">Allow voice</button>
+          <button type="button" id="voiceno">Not now</button>
         </div>
         <p class="hint">Enter to ask, Shift + Enter for a new line. Check important answers on the source page.</p>
       </form>
@@ -88,6 +100,7 @@
   </form>
 </div>
 <script src="core.js"></script>
+<script src="voice.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

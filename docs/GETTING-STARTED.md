@@ -59,6 +59,8 @@ GEMINI_API_KEY=paste-your-key-here
 
 Leave the other keys empty, then save. The file must be named exactly `.env`, not `.env.txt`.
 
+**Optional Live Talk:** to enable real-time voice conversation, also add `OPENAI_API_KEY=your-openai-key`. If you use a different provider for PDF answers, set `PROVIDER` to that provider's name (for example `PROVIDER=anthropic`) so EwidChat knows which key to use for document chat. Live Talk uses OpenAI Realtime separately and has separate usage charges.
+
 Put real keys in `.env` only. **Never** put them in `.env.example`.
 
 For other providers or a different model, see [Settings](CONFIGURATION.md).

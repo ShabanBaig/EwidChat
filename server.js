@@ -12,7 +12,7 @@ const LIMITS = { body: 8 * 1024 * 1024, docs: 20, pages: 2000, text: 5 * 1024 * 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.pdf': 'application/pdf', '.wasm': 'application/wasm' };
 const SECURITY = {
-  'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.openai.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY'
 };
 
@@ -41,7 +41,13 @@ function loadConfig(env) {
     fullReadBytes: Math.min(600, Math.max(20, num(env.FULL_READ_KB, 300))) * 1000,
     perMinute: num(env.RATE_LIMIT_PER_MINUTE, 10),
     perDay: num(env.DAILY_LIMIT, 200),
-    trustProxy: env.TRUST_PROXY === 'true'
+    trustProxy: env.TRUST_PROXY === 'true',
+    // The owner can switch voice off, for example for private documents.
+    voice: String(env.VOICE || '').trim().toLowerCase() !== 'false',
+    // Realtime speech-to-speech is a separate OpenAI feature; it is enabled only
+    // when an OpenAI API key is configured on the server.
+    liveTalk: String(env.VOICE || '').trim().toLowerCase() !== 'false' && !!cleanSecret(env.OPENAI_API_KEY),
+    openaiApiKey: cleanSecret(env.OPENAI_API_KEY)
   };
   const loopback = ['127.0.0.1', 'localhost', '::1'].includes(cfg.host);
   cfg.localOnly = !cfg.password;
@@ -160,13 +166,74 @@ function createServer(cfg, { log = console.error } = {}) {
     }
   }
 
+
+  async function handleLiveSession(req, res) {
+    if (!String(req.headers['content-type'] || '').startsWith('application/json'))
+      return send(res, 415, { code: 'bad_input' });
+    const auth = checkPassword(req);
+    if (auth !== 200) return send(res, auth, { code: auth === 429 ? 'locked' : 'password' });
+    if (!cfg.liveTalk) return send(res, 503, { code: 'live_unavailable' });
+
+    const limit = bucket('live:' + clientIp(req), 60000);
+    if (limit.n >= 4) return send(res, 429, { code: 'rate_limited' });
+    const body = await readBody(req);
+    const language = typeof body.language === 'string' && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(body.language)
+      ? body.language : 'en-US';
+    limit.n++;
+
+    const instructions = [
+      'You are EwidChat Live, a helpful real-time voice assistant.',
+      'Speak naturally and conversationally with a warm, confident, mature male-sounding voice. Be friendly, clear, expressive and concise; avoid robotic delivery.',
+      'Use natural pauses and varied intonation. Do not over-explain. Let the user interrupt you and respond naturally.',
+      'The user selected language ' + language + '. Speak in that language by default, but follow the language the user actually speaks if they switch.',
+      'You are a general live assistant. You do not have access to PDFs uploaded in the separate EwidChat document chat. Never claim to have read a document, verified a citation, or seen an upload. For document-grounded answers, tell the user to use normal PDF chat.'
+    ].join(' ');
+
+    let response;
+    try {
+      response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + cfg.openaiApiKey, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          expires_after: { anchor: 'created_at', seconds: 600 },
+          session: {
+            type: 'realtime',
+            model: 'gpt-realtime-2.1',
+            instructions,
+            audio: {
+              input: {
+                noise_reduction: { type: 'near_field' },
+                turn_detection: { type: 'semantic_vad', eagerness: 'medium', interrupt_response: true }
+              },
+              output: { voice: 'cedar', speed: 0.96 }
+            }
+          }
+        }),
+        signal: AbortSignal.timeout(15000),
+        redirect: 'error'
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        log('live session failed:', 'openai_' + response.status);
+        return send(res, 502, { code: response.status === 401 || response.status === 403 ? 'live_key' : 'live_provider' });
+      }
+      const secret = data.value || (data.client_secret && data.client_secret.value);
+      if (typeof secret !== 'string' || !secret.startsWith('ek_'))
+        return send(res, 502, { code: 'live_provider' });
+      return send(res, 200, { value: secret, expires_at: data.expires_at || (data.client_secret && data.client_secret.expires_at) || null });
+    } catch (e) {
+      log('live session failed:', e && e.name === 'TimeoutError' ? 'timeout' : 'network');
+      return send(res, 502, { code: 'live_provider' });
+    }
+  }
+
   const server = http.createServer(async (req, res) => {
     try {
       // Without a password, refuse other host names (DNS rebinding) and anything forwarded by a proxy.
       if (cfg.localOnly && (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host || '') || req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.headers.forwarded))
         return send(res, 403, { code: 'local_only' });
       const url = (req.url || '/').split('?')[0];
-      if (req.method === 'GET' && url === '/api/config') return send(res, 200, { needsPassword: !!cfg.password });
+      if (req.method === 'GET' && url === '/api/config') return send(res, 200, { needsPassword: !!cfg.password, voice: cfg.voice, liveTalk: cfg.liveTalk });
       if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true });
       if (req.method === 'POST' && url === '/api/login') {
         const s = checkPassword(req);
@@ -174,6 +241,7 @@ function createServer(cfg, { log = console.error } = {}) {
         return send(res, s, s === 200 ? { code: 'ok', provider: cfg.provider.label, model: cfg.provider.answerModel } : { code: s === 429 ? 'locked' : 'password' });
       }
       if (req.method === 'POST' && url === '/api/ask') return await handleAsk(req, res);
+      if (req.method === 'POST' && url === '/api/live/session') return await handleLiveSession(req, res);
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { code: 'method' });
       const file = files.get(url);
       if (!file) return send(res, 404, { code: 'not_found' });

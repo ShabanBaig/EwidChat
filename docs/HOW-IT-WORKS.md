@@ -30,6 +30,10 @@
 - Use HTTPS on a public address.
 - The project has not had an independent security audit.
 
+## Voice
+
+Voice adds no new AI call and no key. The browser turns speech into text, the text goes through the same source checks as a typed question, and the browser reads the checked result aloud. The browser may use online services for both steps. The optional **Live Talk** feature is different: it uses OpenAI Realtime for direct speech-to-speech conversations over WebRTC. The microphone audio goes from the browser to OpenAI, not through the EwidChat server. The server creates a short-lived client secret; the standard OpenAI API key stays server-side. Live Talk is a general assistant and is not connected to the PDF source-checking pipeline. It requires `OPENAI_API_KEY`, uses the `gpt-realtime-2.1` model and has separate usage charges.
+
 ## Limits
 
 - Scanned PDFs need OCR first. Tables, columns and right-to-left text may not be read well.
@@ -44,6 +48,8 @@
 |---|---|
 | `server.js` | Web server, password and limits |
 | `lib/core.js` | Search, AI instructions and source checks |
+| `public/voice.js` | Browser-based voice questions and spoken answers |
+| `public/live.js` | Real-time speech-to-speech Live Talk over WebRTC |
 | `lib/providers.js` | Connections to AI providers |
 | `lib/env.js` | Reads the `.env` settings |
 | `public/` | The web page, sample PDF and bundled PDF reader |
@@ -78,5 +84,7 @@ python3 -m pip install playwright reportlab
 python3 -m playwright install chromium
 python3 test/e2e.py
 ```
+
+The voice browser tests use a pretend microphone and speaker. Real voice recognition has not been tested.
 
 The automated tests check the app. They don't measure how good a live AI model is.
