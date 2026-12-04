@@ -48,7 +48,7 @@ Voice adds no new AI call and no key. The browser turns speech into text, the te
 |---|---|
 | `server.js` | Web server, password and limits |
 | `lib/core.js` | Search, AI instructions and source checks |
-| `public/voice.js` | Multilingual browser-based voice questions and spoken answers |
+| `public/voice.js` | Browser-based voice questions and spoken answers |
 | `public/live.js` | Real-time speech-to-speech Live Talk over WebRTC |
 | `lib/providers.js` | Connections to AI providers |
 | `lib/env.js` | Reads the `.env` settings |
